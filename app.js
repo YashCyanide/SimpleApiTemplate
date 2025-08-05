@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const app = express();
 require('dotenv').config();
 
@@ -8,6 +9,15 @@ const sequelize = require('./config/db');
 
 // Middleware to parse JSON request bodies
 app.use(express.json());
+app.use(cors());
+
+// Error handling middleware for JSON parsing errors
+app.use((error, req, res, next) => {
+  if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
+    return res.status(400).json({ error: 'Invalid JSON format' });
+  }
+  next();
+});
 
 // Register routes
 app.use("/user", userRoute);
